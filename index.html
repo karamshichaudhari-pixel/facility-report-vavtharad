@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facility Data Submission</title>
+<style>
+  :root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mute:#6b7785;--line:#d9dfe5;--acc:#0b6e4f;--err:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','Noto Sans Gujarati','Nirmala UI',sans-serif}
+  input,select,button{font-family:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  h1{font-size:19px;margin:0 0 4px}
+  h2{font-size:16px;margin:20px 0 6px;padding:10px 0 0;border-top:2px solid var(--line)}
+  h3{font-size:14px;margin:14px 0 6px;padding:6px 8px;background:#eef3f1;border-radius:6px;color:#0a4d38}
+  .sub{color:var(--mute);font-size:13px;margin-bottom:8px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+  select,input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
+  input:disabled{background:#eceff2;color:var(--mute);-webkit-text-fill-color:var(--mute)}
+  input.calc:disabled{background:#e6f4ee;color:#0a4d38;font-weight:700;-webkit-text-fill-color:#0a4d38}
+  input.bad{border-color:var(--err);background:#fff6f5}
+  button{width:100%;padding:13px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-size:16px;font-weight:600;margin-top:16px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc);margin-top:10px}
+  button:disabled{opacity:.5}
+  .rep{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0;font-weight:600}
+  .rep small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr 110px;gap:8px 12px;align-items:center}
+  .grid .n{font-size:14px}
+  .msg{padding:10px 12px;border-radius:8px;font-size:14px;margin-top:12px}
+  .err{background:#fdecea;color:var(--err)} .ok{background:#e6f4ee;color:var(--acc)} .warn{background:#fff4e0;color:#8a5a00}
+  .banner{background:#e6f4ee;color:#0a4d38;font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px;margin-bottom:8px}
+  .legend span{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;margin-right:6px}
+  .tabs{display:flex;gap:8px;margin:12px 0 4px}
+  .tabs .tab{margin:0;flex:1;background:#fff;color:var(--acc);border:1px solid var(--acc);padding:11px}
+  .tabs .tab.on{background:var(--acc);color:#fff}
+  .badge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:10px;background:var(--err);color:#fff;font-size:12px}
+  .note{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .note.imp{border-left-color:var(--err);background:#fff6f5}
+  .note h4{margin:0 0 2px;font-size:15px}
+  .note .meta{font-size:12px;color:var(--mute);margin-bottom:6px}
+  .note .txt{white-space:pre-wrap;font-size:14px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;color:#fff;background:var(--acc)}
+  .tag.imp{background:var(--err)}
+  .steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px 0;-webkit-overflow-scrolling:touch}
+  .steps .step{flex:0 0 auto;width:auto;margin:0;padding:9px 14px;font-size:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;white-space:nowrap}
+  .steps .step.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .steps .step.done:not(.on){background:#e6f4ee;color:#0a4d38;border-color:#9bd0b9}
+  .item{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+  .item .ih{background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;padding:9px 12px}
+  .item .sh{font-weight:700;font-size:13px;padding:7px 12px 7px 10px;border-top:1px solid var(--line);border-left:6px solid}
+  .item .sh.s1{background:#dff1e7;color:#0a4d38;border-left-color:#2e9e6b}
+  .item .sh.s2{background:#dcebf8;color:#134a7c;border-left-color:#2f7fc6}
+  .item .sh.s3{background:#f6e8d6;color:#7a4a0a;border-left-color:#d98a1f}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #eef1f3}
+  .row .n{font-size:14px;flex:1}
+  .row input{width:120px;text-align:right;padding:9px}
+  .row.lock input:disabled{border:none;background:transparent;font-weight:600;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+  .row.calc{background:#e6f4ee}
+  .row.calc .n{font-weight:700;color:#0a4d38}
+  .row.calc input:disabled{border:none;background:transparent;font-weight:800;color:#0a4d38;-webkit-text-fill-color:#0a4d38;font-size:17px}
+  .row.edit{background:#fffbe6;border-left:5px solid #f0b400}
+  .row.edit .n{font-weight:700}
+  .row.edit input{border:2px solid #f0b400;background:#fff;font-weight:700}
+  input[type=number]:disabled{-moz-appearance:textfield}
+  input:disabled::-webkit-outer-spin-button,input:disabled::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .nav{display:flex;gap:10px}
+  .nav button{margin-top:16px}
+  .nav #prevBtn{flex:0 0 32%}
+  button.link{width:auto;background:none;color:var(--acc);border:none;padding:4px 0;margin:0 0 6px;font-size:14px;text-decoration:underline}
+  .hide{display:none}
+  .foot{text-align:center;color:var(--mute);font-size:12px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Screen 1: facility + password -->
+  <div class="card" id="s1">
+    <h1 id="title">Loading...</h1>
+    <div class="sub">Select your facility and enter your password.</div>
+    <label>Facility (PHC / CHC)</label>
+    <select id="facility"><option value="">- Select -</option></select>
+    <label>Password</label>
+    <input id="pin" type="password" autocomplete="off" autocapitalize="off">
+    <button id="openBtn">Continue</button>
+    <div id="m1" class="msg hide"></div>
+  </div>
+
+  <!-- Screen 2: home = Data Entry tab + Notices tab -->
+  <div class="card hide" id="s2">
+    <h1 id="who"></h1>
+    <div class="tabs">
+      <button class="tab on" id="tabData">Data Entry</button>
+      <button class="tab" id="tabNotes">Notices<span id="nBadge" class="badge hide"></span></button>
+    </div>
+    <div id="paneData">
+      <div id="alertBox" class="msg err hide" style="cursor:pointer"></div>
+      <div class="sub" style="margin-top:10px">Choose the report you want to fill.</div>
+      <div id="reports"></div>
+    </div>
+    <div id="paneNotes" class="hide"><div id="notices"></div></div>
+    <div id="m2" class="msg hide"></div>
+    <button class="ghost hide" id="closeBtn">Close window</button>
+  </div>
+
+  <!-- Screen 3: form (one step per sheet tab) -->
+  <div class="card hide" id="s3">
+    <button class="link" id="backBtn">&#8249; Reports</button>
+    <h1 id="rname"></h1>
+    <div id="banner" class="banner hide"></div>
+    <div class="sub" id="fname"></div>
+    <div id="steps" class="steps"></div>
+    <div class="sub legend">
+      <span style="background:#fffbe6;border:1px solid #f0b400">Yellow = you enter</span><span style="background:#e6f4ee">Green = auto-calculated</span>Plain = fixed
+    </div>
+    <div id="sections"></div>
+    <div id="byBox" class="hide"><label>Submitted by (your name)</label><input id="by" autocomplete="name"></div>
+    <div class="nav"><button class="ghost" id="prevBtn">&#8249; Back</button><button id="nextBtn">Save &amp; Next &#8250;</button></div>
+    <div id="m3" class="msg hide"></div>
+  </div>
+
+  <div class="foot">Developed by KC &middot; v8</div>
+  <div id="jsErr" class="hide" style="position:fixed;left:0;right:0;bottom:0;background:#b3261e;color:#fff;font-size:12px;padding:6px 10px;z-index:9"></div>
+</div>
+
+<script>
+// Only needed when this page is hosted OUTSIDE Google (GitHub Pages etc.). Paste your Apps Script Web app URL (ends with /exec).
+var API_URL='https://script.google.com/macros/s/AKfycbxOrUh3NOywYtmoj7vbhDvzO_rcLph3KD5mtNzpwsWSW2TutDvW4nbpSfNJZ2Qo2d6y/exec';
+
+// If anything breaks on a phone, show the reason at the bottom of the screen (send me a screenshot of it)
+window.addEventListener('error',function(e){var b=document.getElementById('jsErr');if(b){b.textContent='Page error (v8): '+(e.message||'')+' line '+(e.lineno||'?');b.classList.remove('hide');}});
+window.addEventListener('unhandledrejection',function(e){var b=document.getElementById('jsErr');if(b){b.textContent='Page error (v8): '+(e.reason&&e.reason.message?e.reason.message:e.reason);b.classList.remove('hide');}});
+
+var S=null, ctx={f:'',pin:''}, REP=null, TABS=[], DEC=false;
+function $(id){return document.getElementById(id);}
+function msg(id,t,c){var e=$(id);e.className='msg '+c;e.textContent=t;}
+function hideMsg(id){$(id).className='msg hide';}
+function show(n){['s1','s2','s3'].forEach(function(s){$(s).classList.toggle('hide',s!=='s'+n);});window.scrollTo(0,0);}
+
+// Works both inside Google (google.script.run) and on any normal website (fetch).
+function api(fn,args,ok,fail){
+  if(window.google&&google.script&&google.script.run){
+    var r=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+    r[fn].apply(r,args);return;
+  }
+  if(API_URL.indexOf('PASTE_')===0){fail({message:'This page is not connected yet (API_URL is not set).'});return;}
+  fetch(API_URL,{method:'POST',body:JSON.stringify({fn:fn,args:args}),redirect:'follow',credentials:'omit'})
+    .then(function(x){return x.json();})
+    .then(function(j){if(j.ok)ok(j.data);else fail({message:j.error});})
+    .catch(function(){fail({message:'Network problem. Please check your internet and try again.'});});
+}
+
+/*FORMULA-START*/
+// Tiny safe calculator for sheet formulas like =C4+D4-E4 (same row only). Returns null if it cannot calculate.
+function evalFormula(f,row,getVal){
+  var s=String(f).replace(/^=/,'').replace(/\s+/g,'').toUpperCase(),p=0;
+  function fail(){throw 0;}
+  function num(){var m=/^\d+(\.\d+)?/.exec(s.slice(p));if(!m)return null;p+=m[0].length;return Number(m[0]);}
+  function ref(){var m=/^\$?([A-Z]{1,3})\$?(\d+)/.exec(s.slice(p));if(!m)return null;p+=m[0].length;
+    if(Number(m[2])!==row)fail();var c=0;for(var i=0;i<m[1].length;i++)c=c*26+m[1].charCodeAt(i)-64;
+    var v=getVal(c);if(v===null||v===undefined)fail();return v;}
+  function atom(){var ch=s[p];
+    if(ch==='('){p++;var v=expr();if(s[p]!==')')fail();p++;return v;}
+    if(ch==='-'){p++;return -atom();} if(ch==='+'){p++;return atom();}
+    var n=num();if(n!==null)return n;var r=ref();if(r!==null)return r;fail();}
+  function term(){var v=atom();while(s[p]==='*'||s[p]==='/'){var o=s[p++],b=atom();if(o==='*')v*=b;else{if(b===0)fail();v/=b;}}return v;}
+  function expr(){var v=term();while(s[p]==='+'||s[p]==='-'){var o=s[p++],b=term();v=o==='+'?v+b:v-b;}return v;}
+  try{var r=expr();if(p!==s.length)return null;return r;}catch(e){return null;}
+}
+/*FORMULA-END*/
+
+// Recalculate all formula boxes of one tab from what is typed now
+function calcTab(ti){
+  var t=TABS[ti],byCol={},memo={};
+  t.items.forEach(function(it){byCol[it.c]=it;});
+  function val(c,stack){
+    var it=byCol[c];if(!it)return null;
+    if(it.formula){
+      if(memo.hasOwnProperty(c))return memo[c];
+      if(stack[c])return null;stack[c]=1;
+      var v=evalFormula(it.formula,t.row,function(cc){return val(cc,stack);});
+      delete stack[c];memo[c]=v;return v;
+    }
+    if(it.editable){var s=$('t'+ti+'_'+c).value.trim(),n=Number(s);return s===''||isNaN(n)?0:n;}
+    var n2=Number(it.value);return isNaN(n2)?0:n2;
+  }
+  t.items.forEach(function(it){
+    if(!it.formula)return;
+    var v=val(it.c,{});
+    if(v!==null&&isFinite(v))$('t'+ti+'_'+it.c).value=Math.round(v*1000)/1000;
+  });
+}
+
+api('getInit',[],function(d){
+  S=d;$('title').textContent=d.title;document.title=d.title;
+  d.facilities.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;$('facility').appendChild(o);});
+},function(e){msg('m1',e.message,'err');$('title').textContent='Error';});
+
+var NOTICES=[],SEEN={};
+function seenKey(){return 'seen_'+ctx.f;}
+function loadSeen(){try{SEEN=JSON.parse(localStorage.getItem(seenKey())||'{}');}catch(e){SEEN={};}}
+function saveSeen(){try{localStorage.setItem(seenKey(),JSON.stringify(SEEN));}catch(e){}}
+function unreadList(){return NOTICES.filter(function(n){return !SEEN[n.id];});}
+function updateBadges(){
+  var u=unreadList(),imp=u.filter(function(n){return n.important;});
+  var b=$('nBadge');if(u.length){b.textContent=u.length;b.classList.remove('hide');}else b.classList.add('hide');
+  var a=$('alertBox');
+  if(imp.length){a.textContent='\u26A0 '+imp.length+' unread important notice'+(imp.length>1?'s':'')+' - tap to read';a.classList.remove('hide');}
+  else a.classList.add('hide');
+}
+function renderNotices(){
+  var box=$('notices');box.innerHTML='';
+  if(!NOTICES.length){var e=document.createElement('div');e.className='sub';e.textContent='No notices right now.';box.appendChild(e);return;}
+  NOTICES.forEach(function(n){
+    var d=document.createElement('div');d.className='note'+(n.important?' imp':'');
+    var h4=document.createElement('h4');
+    if(n.important){var t=document.createElement('span');t.className='tag imp';t.textContent='IMPORTANT';h4.appendChild(t);}
+    if(!SEEN[n.id]){var t2=document.createElement('span');t2.className='tag';t2.textContent='NEW';h4.appendChild(t2);}
+    h4.appendChild(document.createTextNode(n.title));d.appendChild(h4);
+    if(n.date){var m=document.createElement('div');m.className='meta';m.textContent=n.date;d.appendChild(m);}
+    var x=document.createElement('div');x.className='txt';x.textContent=n.message;d.appendChild(x);
+    box.appendChild(d);
+  });
+}
+function setTab(which){
+  $('paneData').classList.toggle('hide',which!=='data');$('paneNotes').classList.toggle('hide',which!=='notes');
+  $('tabData').classList.toggle('on',which==='data');$('tabNotes').classList.toggle('on',which==='notes');
+  if(which==='notes'){
+    renderNotices();                                   // shows NEW labels first ...
+    NOTICES.forEach(function(n){SEEN[n.id]=1;});saveSeen();updateBadges();   // ... then marks everything as read
+  }
+}
+$('tabData').onclick=function(){setTab('data');};
+$('tabNotes').onclick=function(){setTab('notes');};
+$('alertBox').onclick=function(){setTab('notes');};
+
+function renderHome(r,okMsg,auto){
+  NOTICES=r.notices||[];loadSeen();
+  var box=$('reports');box.innerHTML='';hideMsg('m2');
+  if(!r.reports.length){msg('m2','No report is open for your facility right now.','warn');}
+  r.reports.forEach(function(rp){
+    var b=document.createElement('button');b.className='rep';b.textContent=rp.name;
+    var sm=document.createElement('small');
+    sm.textContent=(rp.deadline?'Last date: '+rp.deadline+'   ':'')+(rp.last?'| Submitted: '+rp.last:'| Not submitted yet');
+    b.appendChild(sm);b.onclick=function(){openReport(rp.name);};box.appendChild(b);
+  });
+  $('who').textContent=ctx.f;
+  if(okMsg){msg('m2',okMsg,'ok');$('closeBtn').classList.remove('hide');}else{$('closeBtn').classList.add('hide');}
+  var impUnread=NOTICES.some(function(n){return n.important&&!SEEN[n.id];});
+  updateBadges();show(2);
+  if(auto&&impUnread){setTab('notes');return;}                 // important notice first
+  setTab('data');
+  if(auto&&r.reports.length===1)openReport(r.reports[0].name); // only one report open: go straight to its form
+}
+function loadReports(fromForm){
+  if(!fromForm){$('openBtn').disabled=true;msg('m1','Please wait...','warn');}
+  api('getReports',[ctx.f,ctx.pin],function(r){
+    $('openBtn').disabled=false;hideMsg('m1');renderHome(r,null,!fromForm);
+  },function(e){
+    $('openBtn').disabled=false;
+    if(fromForm)msg('m3',e.message,'err');else msg('m1',e.message,'err');
+  });
+}
+
+$('openBtn').onclick=function(){
+  var f=$('facility').value,p=$('pin').value;
+  if(!f){msg('m1','Please select your facility.','err');return;}
+  if(!p){msg('m1','Please enter your password.','err');return;}
+  ctx.f=f;ctx.pin=p;loadReports(false);
+};
+$('closeBtn').onclick=function(){
+  try{window.top.close();}catch(e){}
+  try{window.close();}catch(e){}
+  setTimeout(function(){msg('m2','Submitted. You can now close this page.','ok');},400);
+};
+$('backBtn').onclick=function(){loadReports(true);};
+$('sections').addEventListener('input',function(e){
+  var el=e.target;if(!el||!el.id)return;
+  el.classList.remove('bad');
+  var m=/^t(\d+)_/.exec(el.id);if(m)calcTab(Number(m[1]));
+  saveDraft();
+});
+
+var STEP=0,DONE={};
+function dkey(){return 'draft_'+ctx.f+'|'+REP;}
+function saveDraft(){
+  try{
+    var d={v:{},done:DONE,by:$('by').value};
+    TABS.forEach(function(t,ti){if(t.missing)return;t.items.forEach(function(it){if(it.editable){var el=$('t'+ti+'_'+it.c);d.v[el.id]=el.value;}});});
+    localStorage.setItem(dkey(),JSON.stringify(d));
+  }catch(e){}
+}
+function loadDraft(){try{return JSON.parse(localStorage.getItem(dkey())||'null');}catch(e){return null;}}
+function clearDraft(){try{localStorage.removeItem(dkey());}catch(e){}}
+
+function updateSteps(){
+  var box=$('steps');box.innerHTML='';
+  TABS.forEach(function(t,i){
+    var b=document.createElement('button');b.className='step'+(i===STEP?' on':'')+(DONE[i]?' done':'');
+    b.textContent=(DONE[i]?'✓ ':'')+(i+1)+'. '+t.name;b.onclick=function(){goStep(i);};box.appendChild(b);
+  });
+  var on=box.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}
+}
+function goStep(i){
+  STEP=i;hideMsg('m3');
+  TABS.forEach(function(t,k){$('p'+k).classList.toggle('hide',k!==i);});
+  var last=i===TABS.length-1;
+  $('byBox').classList.toggle('hide',!last);
+  $('prevBtn').classList.toggle('hide',i===0);
+  $('nextBtn').innerHTML=last?'Final Submit':'Save &amp; Next &#8250;';
+  updateSteps();window.scrollTo(0,0);
+}
+function validateStep(ti){
+  var t=TABS[ti],re=DEC?/^\d+(\.\d+)?$/:/^\d+$/,first=null,fmt='';
+  if(t.missing)return {ok:true};
+  t.items.forEach(function(it){
+    if(!it.editable)return;
+    var el=$('t'+ti+'_'+it.c),v=el.value.trim();el.classList.remove('bad');
+    if(v===''){el.classList.add('bad');if(!first)first=el;}
+    else if(!re.test(v)){el.classList.add('bad');if(!first){first=el;fmt='"'+it.parts.join(' - ')+'" must be '+(DEC?'a number':'a whole number')+' (0 or more).';}}
+  });
+  return {ok:!first,first:first,fmt:fmt};
+}
+function showBad(v,tabName){
+  msg('m3',v.fmt||('Please fill ALL yellow boxes in "'+tabName+'" (enter 0 where there is none).'),'err');
+  if(v.first){try{v.first.scrollIntoView({block:'center'});}catch(e){}v.first.focus();}
+}
+
+function openReport(name){
+  msg('m2','Loading '+name+'...','warn');
+  api('getFacilityData',[name,ctx.f,ctx.pin],function(r){
+    hideMsg('m2');REP=name;DEC=r.decimals;STEP=0;DONE={};
+    TABS=r.tabs.filter(function(t){return !t.missing&&t.items.some(function(it){return it.editable;});});   // hide tabs with nothing to fill
+    if(!TABS.length){msg('m2','There is nothing for your facility to fill in this report.','warn');return;}
+    $('rname').textContent=name;$('fname').textContent=ctx.f;
+    if(r.banner){$('banner').textContent=r.banner;$('banner').classList.remove('hide');}else{$('banner').classList.add('hide');}
+    var box=$('sections');box.innerHTML='';
+    TABS.forEach(function(t,ti){
+      var panel=document.createElement('div');panel.id='p'+ti;box.appendChild(panel);
+      if(t.missing){var m=document.createElement('div');m.className='sub';m.textContent='Your facility is not listed in this tab. Nothing to fill here.';panel.appendChild(m);return;}
+      var card=null,lastTop=null,lastSub=null,subIdx=0;
+      t.items.forEach(function(it){
+        var top=it.parts.length>1?it.parts[0]:t.name;
+        var sub=it.parts.length>2?it.parts.slice(1,-1).join(' · '):'';
+        if(card===null||top!==lastTop){
+          card=document.createElement('div');card.className='item';
+          var ih=document.createElement('div');ih.className='ih';ih.textContent=top;card.appendChild(ih);
+          panel.appendChild(card);lastTop=top;lastSub=null;subIdx=0;
+        }
+        if(sub!==lastSub){
+          if(sub){subIdx++;var sh=document.createElement('div');sh.className='sh s'+(subIdx>3?3:subIdx);sh.textContent=sub;card.appendChild(sh);}
+          lastSub=sub;
+        }
+        var row=document.createElement('div');row.className='row '+(it.formula?'calc':(it.editable?'edit':'lock'));
+        var l=document.createElement('div');l.className='n';l.textContent=it.parts[it.parts.length-1];
+        var inp=document.createElement('input');inp.type='number';inp.min='0';inp.step=DEC?'any':'1';inp.inputMode='numeric';
+        inp.id='t'+ti+'_'+it.c;inp.value=it.value;inp.disabled=!it.editable;
+        if(it.editable)inp.placeholder='Enter';
+        if(it.formula)inp.className='calc';
+        row.appendChild(l);row.appendChild(inp);card.appendChild(row);
+      });
+    });
+    TABS.forEach(function(t,ti){if(!t.missing)calcTab(ti);});
+    var d=loadDraft(),restored=false;
+    if(d){
+      for(var id in d.v){var el=$(id);if(el&&!el.disabled){el.value=d.v[id];restored=true;}}
+      DONE=d.done||{};if(d.by)$('by').value=d.by;
+      TABS.forEach(function(t,ti){if(!t.missing)calcTab(ti);});
+    }
+    $('nextBtn').disabled=false;show(3);goStep(0);
+    if(restored)msg('m3','Your earlier unsent entries were restored. Please check and continue.','warn');
+  },function(e){msg('m2',e.message,'err');});
+}
+
+$('prevBtn').onclick=function(){if(STEP>0)goStep(STEP-1);};
+$('nextBtn').onclick=function(){
+  if(STEP<TABS.length-1){
+    var v=validateStep(STEP);
+    if(!v.ok){showBad(v,TABS[STEP].name);return;}
+    DONE[STEP]=true;saveDraft();goStep(STEP+1);return;
+  }
+  finalSubmit();
+};
+
+function finalSubmit(){
+  for(var i=0;i<TABS.length;i++){
+    var v=validateStep(i);
+    if(!v.ok){DONE[i]=false;goStep(i);showBad(v,TABS[i].name);return;}
+    DONE[i]=true;
+  }
+  var by=$('by').value.trim();
+  if(!by){msg('m3','Please enter your name.','err');$('by').focus();return;}
+  var payload={};
+  TABS.forEach(function(t,ti){
+    if(t.missing)return;var arr=[];
+    t.items.forEach(function(it){if(it.editable)arr.push({c:it.c,v:Number($('t'+ti+'_'+it.c).value.trim())});});
+    payload[t.name]=arr;
+  });
+  $('nextBtn').disabled=true;msg('m3','Submitting...','warn');
+  api('submitData',[REP,ctx.f,ctx.pin,by,payload],function(){
+    clearDraft();
+    api('getReports',[ctx.f,ctx.pin],function(r){
+      $('nextBtn').disabled=false;renderHome(r,'Report submitted successfully.',false);
+    },function(){
+      $('nextBtn').disabled=false;msg('m3','Report submitted successfully.','ok');
+    });
+  },function(e){$('nextBtn').disabled=false;msg('m3',e.message,'err');});
+}
+</script>
+</body>
+</html>
