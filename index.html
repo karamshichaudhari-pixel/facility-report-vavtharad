@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Facility Data Submission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#f4f6f8;--card:#fff;--ink:#111827;--mute:#5b6675;--line:#d9dfe5;--acc:#0b5cab;--lb:#dbeafe;--lb2:#bfdbfe;--lbb:#7fb0ea;--err:#b3261e}
   *{box-sizing:border-box}
@@ -229,8 +230,8 @@ function saveReceipt(rc){try{localStorage.setItem(rkey(rc.rep),JSON.stringify(rc
 function loadReceipt(rep){try{return JSON.parse(localStorage.getItem(rkey(rep))||'null');}catch(e){return null;}}
 
 var PW=595,PH=842,PS=2,PL=34,PCW=527,PTOP=38,PBOT=796;
-var PFONT="'Segoe UI',Roboto,'Noto Sans','Noto Sans Gujarati','Noto Sans Devanagari','Nirmala UI',Arial,sans-serif";
-function pf(sz,b){return (b?'700 ':'400 ')+sz+'px '+PFONT;}
+var PFONT="'Exo 2','Segoe UI',Roboto,'Noto Sans','Noto Sans Gujarati','Noto Sans Devanagari','Nirmala UI',Arial,sans-serif";
+function pf(sz,b){return (b?'600 ':'400 ')+sz+'px '+PFONT;}
 
 function makePdf(rc){
   var mc=document.createElement('canvas').getContext('2d'),pages=[[]],y=PTOP;
@@ -256,11 +257,11 @@ function makePdf(rc){
   function meas(w,heads,rows,sz,hsz,fw,pad){pad=pad||4;
     var n=heads.length,cw=[],i;
     if(fw){cw.push(fw);for(i=1;i<n;i++)cw.push((w-fw)/(n-1));}else for(i=0;i<n;i++)cw.push(w/n);
-    var hh=0;heads.forEach(function(h,i){hh=Math.max(hh,wrap(h,cw[i]-2*pad,hsz,true).length*hsz*1.25+8);});
+    var hh=0;heads.forEach(function(h,i){hh=Math.max(hh,wrap(h,cw[i]-2*pad,hsz,false).length*hsz*1.25+8);});
     var rh=rows.map(function(r){var m=1;r.c.forEach(function(s,i){m=Math.max(m,wrap(s,cw[i]-2*pad,sz,r.b[i]).length);});return Math.max(17,m*sz*1.25+7);});
     return {cw:cw,hh:hh,rh:rh,fw:!!fw,pad:pad};
   }
-  function drawHead(x,top,m,heads,hsz){var cx=x;heads.forEach(function(h,i){cell(cx,top,m.cw[i],m.hh,wrap(h,m.cw[i]-2*m.pad,hsz,true),hsz,true,(i===0&&m.fw)?'l':'r','#e8eef6',m.pad);cx+=m.cw[i];});}
+  function drawHead(x,top,m,heads,hsz){var cx=x;heads.forEach(function(h,i){cell(cx,top,m.cw[i],m.hh,wrap(h,m.cw[i]-2*m.pad,hsz,false),hsz,false,(i===0&&m.fw)?'l':'r','#e8eef6',m.pad);cx+=m.cw[i];});}
   function drawRow(x,top,m,r,i,sz){var cx=x;r.c.forEach(function(s,j){cell(cx,top,m.cw[j],m.rh[i],wrap(s,m.cw[j]-2*m.pad,sz,r.b[j]),sz,r.b[j],(j===0&&m.fw)?'l':'r','#fff',m.pad);cx+=m.cw[j];});}
 
   function mergedTable(heads,rows){
@@ -278,7 +279,7 @@ function makePdf(rc){
   function splitCard(card){
     var gs=card.groups,side=gs.length<=2,colW=side?(PCW-8*(gs.length-1))/gs.length:PCW,n=0;
     var ms=gs.map(function(g){
-      var heads=g.cols.map(function(c){return c.l;}),row={c:g.cols.map(function(c){return c.v;}),b:g.cols.map(function(c){return c.k!=='l';})};
+      var heads=g.cols.map(function(c){return c.l;}),row={c:g.cols.map(function(c){return c.v;}),b:g.cols.map(function(){return false;})};
       var m=meas(colW,heads,[row],9,7,0,2.5),chip=g.sub?13:0;
       return {g:g,heads:heads,row:row,m:m,chip:chip,h:chip+m.hh+m.rh[0],ci:g.sub?n++:0};
     });
@@ -316,7 +317,7 @@ function makePdf(rc){
     function flush(){
       if(!run.length)return;
       var labels=run[0].groups[0].cols.map(function(c){return c.l;});
-      mergedTable(['Item'].concat(labels),run.map(function(card){var cs=card.groups[0].cols;return {c:[card.top].concat(cs.map(function(c){return c.v;})),b:[false].concat(cs.map(function(c){return c.k!=='l';}))};}));
+      mergedTable(['Item'].concat(labels),run.map(function(card){var cs=card.groups[0].cols;return {c:[card.top].concat(cs.map(function(c){return c.v;})),b:[false].concat(cs.map(function(){return false;}))};}));
       run=[];key=null;
     }
     t.cards.forEach(function(card){
@@ -388,7 +389,13 @@ function pdfName(rc){
 function canShareFiles(){
   try{return !!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}));}catch(e){return false;}
 }
-function pdfOut(rc,share){
+function fontsReady(cb){
+  var done=false;function go(){if(!done){done=true;cb();}}
+  try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('400 12px "Exo 2"'),document.fonts.load('600 12px "Exo 2"')]).then(go,go);setTimeout(go,1500);return;}}catch(e){}
+  go();
+}
+function pdfOut(rc,share){fontsReady(function(){pdfOut2(rc,share);});}
+function pdfOut2(rc,share){
   var blob,name=pdfName(rc);
   try{blob=makePdf(rc);}catch(e){msg('m2','Could not create the PDF on this device: '+(e&&e.message?e.message:e),'err');return;}
   if(share&&canShareFiles()){
@@ -402,6 +409,7 @@ function pdfOut(rc,share){
 $('shareBtn').onclick=function(){if(LASTRCPT)pdfOut(LASTRCPT,true);};
 $('dlBtn').onclick=function(){if(LASTRCPT)pdfOut(LASTRCPT,false);};
 
+try{if(document.fonts&&document.fonts.load){document.fonts.load('400 12px "Exo 2"');document.fonts.load('600 12px "Exo 2"');}}catch(e){}
 api('getInit',[],function(d){
   S=d;$('title').textContent=d.title;document.title=d.title;
   d.facilities.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;$('facility').appendChild(o);});
