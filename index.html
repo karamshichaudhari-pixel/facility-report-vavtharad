@@ -6,35 +6,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Facility Data Submission</title>
 <style>
-  :root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mute:#6b7785;--line:#d9dfe5;--acc:#0b6e4f;--err:#b3261e}
+  :root{--bg:#f4f6f8;--card:#fff;--ink:#111827;--mute:#5b6675;--line:#d9dfe5;--acc:#0b5cab;--lb:#dbeafe;--lb2:#bfdbfe;--lbb:#7fb0ea;--err:#b3261e}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','Noto Sans Gujarati','Nirmala UI',sans-serif}
   input,select,button{font-family:inherit}
   .wrap{max-width:560px;margin:0 auto;padding:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-  h1{font-size:19px;margin:0 0 4px}
-  h2{font-size:16px;margin:20px 0 6px;padding:10px 0 0;border-top:2px solid var(--line)}
-  h3{font-size:14px;margin:14px 0 6px;padding:6px 8px;background:#eef3f1;border-radius:6px;color:#0a4d38}
+  h1{font-size:19px;margin:0 0 4px;color:var(--acc)}
   .sub{color:var(--mute);font-size:13px;margin-bottom:8px}
   label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
   select,input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
   input:disabled{background:#eceff2;color:var(--mute);-webkit-text-fill-color:var(--mute)}
-  input.calc:disabled{background:#e6f4ee;color:#0a4d38;font-weight:700;-webkit-text-fill-color:#0a4d38}
   input.bad{border-color:var(--err);background:#fff6f5}
-  button{width:100%;padding:13px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-size:16px;font-weight:600;margin-top:16px;cursor:pointer}
+  button{width:100%;padding:13px;border:1px solid var(--lbb);border-radius:8px;background:var(--lb2);color:#000;font-size:16px;font-weight:600;margin-top:16px;cursor:pointer}
   button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc);margin-top:10px}
   button:disabled{opacity:.5}
   .rep{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0;font-weight:600}
   .rep small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
-  .grid{display:grid;grid-template-columns:1fr 110px;gap:8px 12px;align-items:center}
-  .grid .n{font-size:14px}
+  button.mini{margin:6px 0 0;padding:8px;font-size:14px}
   .msg{padding:10px 12px;border-radius:8px;font-size:14px;margin-top:12px}
-  .err{background:#fdecea;color:var(--err)} .ok{background:#e6f4ee;color:var(--acc)} .warn{background:#fff4e0;color:#8a5a00}
-  .banner{background:#e6f4ee;color:#0a4d38;font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px;margin-bottom:8px}
-  .legend span{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;margin-right:6px}
+  .err{background:#fdecea;color:var(--err)} .ok{background:#e8f1fc;color:#0b4a8a} .warn{background:#fff4e0;color:#8a5a00}
+  .banner{background:#e8f1fc;color:#0b4a8a;font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px;margin-bottom:8px}
   .tabs{display:flex;gap:8px;margin:12px 0 4px}
   .tabs .tab{margin:0;flex:1;background:#fff;color:var(--acc);border:1px solid var(--acc);padding:11px}
-  .tabs .tab.on{background:var(--acc);color:#fff}
+  .tabs .tab.on{background:var(--lb2);color:#000;border-color:var(--lbb)}
   .badge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:10px;background:var(--err);color:#fff;font-size:12px}
   .note{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:10px 12px;margin:10px 0}
   .note.imp{border-left-color:var(--err);background:#fff6f5}
@@ -44,38 +39,33 @@
   .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;color:#fff;background:var(--acc)}
   .tag.imp{background:var(--err)}
   .steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px 0;-webkit-overflow-scrolling:touch}
-  .steps .step{flex:0 0 auto;width:auto;margin:0;padding:9px 14px;font-size:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;white-space:nowrap}
-  .steps .step.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-  .steps .step.done:not(.on){background:#e6f4ee;color:#0a4d38;border-color:#9bd0b9}
+  .steps .step{flex:0 0 auto;width:auto;margin:0;padding:9px 14px;font-size:14px;font-weight:400;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;white-space:nowrap}
+  .steps .step.on{background:var(--lb2);color:#000;border-color:var(--lbb);font-weight:700}
+  .steps .step.done:not(.on){border-color:var(--lbb)}
   .item{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
-  .item .ih{background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;padding:9px 12px}
+  .item .ih{background:var(--lb2);color:#000;font-weight:700;font-size:15px;padding:9px 12px}
   .item .sh{font-weight:700;font-size:13px;padding:7px 12px 7px 10px;border-top:1px solid var(--line);border-left:6px solid}
-  .item .sh.s1{background:#dff1e7;color:#0a4d38;border-left-color:#2e9e6b}
-  .item .sh.s2{background:#dcebf8;color:#134a7c;border-left-color:#2f7fc6}
-  .item .sh.s3{background:#f6e8d6;color:#7a4a0a;border-left-color:#d98a1f}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #eef1f3}
-  .row .n{font-size:14px;flex:1}
-  .row input{width:120px;text-align:right;padding:9px}
-  .row.lock input:disabled{border:none;background:transparent;font-weight:600;color:var(--ink);-webkit-text-fill-color:var(--ink)}
-  .row.calc{background:#e6f4ee}
-  .row.calc .n{font-weight:700;color:#0a4d38}
-  .row.calc input:disabled{border:none;background:transparent;font-weight:800;color:#0a4d38;-webkit-text-fill-color:#0a4d38;font-size:17px}
-  .row.edit{background:#fffbe6;border-left:5px solid #f0b400}
-  .row.edit .n{font-weight:700}
-  .row.edit input{border:2px solid #f0b400;background:#fff;font-weight:700}
+  .item .sh.s1{background:var(--lb);color:#1e40af;border-left-color:#3b82f6}
+  .item .sh.s2{background:#fde7d3;color:#9a4a0b;border-left-color:#e08a2e}
+  .item .sh.s3{background:#e6f4ea;color:#14692d;border-left-color:#3aa356}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #eef1f3;font-weight:400}
+  .row .n{font-size:15px;flex:1}
+  .row input{width:120px;text-align:right;padding:9px 10px;font-size:15px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #8a96a6;border-radius:8px}
+  .row input:disabled{border-color:transparent;background:transparent;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}
+  .row input.bad{border-color:var(--err);background:#fff6f5}
+  .row.edit input.act{border:2px solid var(--acc);padding:8px 9px;box-shadow:0 0 0 3px rgba(11,92,171,.2)}
   input[type=number]:disabled{-moz-appearance:textfield}
   input:disabled::-webkit-outer-spin-button,input:disabled::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .nav{display:flex;gap:10px}
   .nav button{margin-top:16px}
   .nav #prevBtn{flex:0 0 32%}
-  button.link{width:auto;background:none;color:var(--acc);border:none;padding:4px 0;margin:0 0 6px;font-size:14px;text-decoration:underline}
-  .row.edit input.act{border-color:#0b6e4f;box-shadow:0 0 0 3px rgba(11,110,79,.28)}
+  button.link{width:auto;background:none;color:var(--acc);border:none;padding:4px 0;margin:0 0 6px;font-size:14px;font-weight:400;text-decoration:underline}
   body.kp .wrap{padding-bottom:300px}
   #kp{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#dfe3e8;padding:8px;box-shadow:0 -2px 10px rgba(0,0,0,.18)}
   #kp .kpg{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:52px;gap:6px}
   #kp button{margin:0;padding:0;width:auto;height:auto;background:#fff;color:var(--ink);border:1px solid #c8ced6;border-radius:10px;font-size:22px;font-weight:600;touch-action:manipulation}
-  #kp button:active{background:#cfe9dc}
-  #kp .kn{grid-column:4;grid-row:2 / span 2;background:var(--acc);color:#fff;font-size:17px;border-color:var(--acc)}
+  #kp button:active{background:#cfe0f5}
+  #kp .kn{grid-column:4;grid-row:2 / span 2;background:var(--lb2);color:#000;font-size:17px;border-color:var(--lbb)}
   #kp .kb{grid-column:4;grid-row:1;background:#f1f3f5;font-size:20px}
   #kp .k0{grid-column:1 / span 2;grid-row:4}
   #kp .kd{grid-column:3;grid-row:4}
@@ -114,6 +104,11 @@
     </div>
     <div id="paneNotes" class="hide"><div id="notices"></div></div>
     <div id="m2" class="msg hide"></div>
+    <div id="rcpt" class="hide">
+      <div class="sub" style="margin:14px 0 0">Keep a copy of your submitted report:</div>
+      <button id="shareBtn">&#128228; Share PDF (WhatsApp / Email)</button>
+      <button id="dlBtn">&#11015; Download PDF</button>
+    </div>
     <button class="ghost hide" id="closeBtn">Close window</button>
   </div>
 
@@ -124,16 +119,14 @@
     <div id="banner" class="banner hide"></div>
     <div class="sub" id="fname"></div>
     <div id="steps" class="steps"></div>
-    <div class="sub legend">
-      <span style="background:#fffbe6;border:1px solid #f0b400">Yellow = you enter</span><span style="background:#e6f4ee">Green = auto-calculated</span>Plain = fixed
-    </div>
+    <div class="sub">Fill all the boxes (enter 0 where there is none).</div>
     <div id="sections"></div>
     <div id="byBox" class="hide"><label>Submitted by (your name)</label><input id="by" autocomplete="name"></div>
     <div class="nav"><button class="ghost" id="prevBtn">&#8249; Back</button><button id="nextBtn">Save &amp; Next &#8250;</button></div>
     <div id="m3" class="msg hide"></div>
   </div>
 
-  <div class="foot">Developed by KC &middot; v9</div>
+  <div class="foot">Developed by KC &middot; v10</div>
   <div id="kp" class="hide"><div class="kpg">
     <button data-k="7" style="grid-column:1;grid-row:1">7</button><button data-k="8" style="grid-column:2;grid-row:1">8</button><button data-k="9" style="grid-column:3;grid-row:1">9</button><button data-k="b" class="kb">&#9003;</button>
     <button data-k="4" style="grid-column:1;grid-row:2">4</button><button data-k="5" style="grid-column:2;grid-row:2">5</button><button data-k="6" style="grid-column:3;grid-row:2">6</button><button data-k="n" id="kpNext" class="kn">Next &#9654;</button>
@@ -145,13 +138,13 @@
 
 <script>
 // Only needed when this page is hosted OUTSIDE Google (GitHub Pages etc.). Paste your Apps Script Web app URL (ends with /exec).
-var API_URL='https://script.google.com/macros/s/AKfycbxOrUh3NOywYtmoj7vbhDvzO_rcLph3KD5mtNzpwsWSW2TutDvW4nbpSfNJZ2Qo2d6y/exec';
+var API_URL='PASTE_YOUR_WEB_APP_URL_HERE';
 
 // If anything breaks on a phone, show the reason at the bottom of the screen (send me a screenshot of it)
-window.addEventListener('error',function(e){var b=document.getElementById('jsErr');if(b){b.textContent='Page error (v9): '+(e.message||'')+' line '+(e.lineno||'?');b.classList.remove('hide');}});
-window.addEventListener('unhandledrejection',function(e){var b=document.getElementById('jsErr');if(b){b.textContent='Page error (v9): '+(e.reason&&e.reason.message?e.reason.message:e.reason);b.classList.remove('hide');}});
+window.addEventListener('error',function(e){var b=document.getElementById('jsErr');if(b){b.textContent='Page error (v10): '+(e.message||'')+' line '+(e.lineno||'?');b.classList.remove('hide');}});
+window.addEventListener('unhandledrejection',function(e){var b=document.getElementById('jsErr');if(b){b.textContent='Page error (v10): '+(e.reason&&e.reason.message?e.reason.message:e.reason);b.classList.remove('hide');}});
 
-var S=null, ctx={f:'',pin:''}, REP=null, TABS=[], DEC=false;
+var S=null, ctx={f:'',pin:''}, REP=null, TABS=[], DEC=false, LASTRCPT=null;
 function $(id){return document.getElementById(id);}
 function msg(id,t,c){var e=$(id);e.className='msg '+c;e.textContent=t;}
 function hideMsg(id){$(id).className='msg hide';}
@@ -211,6 +204,204 @@ function calcTab(ti){
   });
 }
 
+
+/* ================= PDF receipt: built inside the page (no print dialog) ================= */
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function todayStr(){var d=new Date(),p=function(n){return n<10?'0'+n:''+n;};return p(d.getDate())+'-'+MON[d.getMonth()]+'-'+d.getFullYear();}
+function buildReceipt(by){
+  var rc={fac:ctx.f,rep:REP,by:by,date:todayStr(),tabs:[]};
+  TABS.forEach(function(t,ti){
+    if(t.missing)return;
+    var cards=[],card=null,lastTop=null,g=null,lastSub=null;
+    t.items.forEach(function(it){
+      var top=it.parts.length>1?it.parts[0]:t.name;
+      var sub=it.parts.length>2?it.parts.slice(1,-1).join(' \u00b7 '):'';
+      if(card===null||top!==lastTop){card={top:top,groups:[]};cards.push(card);lastTop=top;lastSub=null;g=null;}
+      if(g===null||sub!==lastSub){g={sub:sub,cols:[]};card.groups.push(g);lastSub=sub;}
+      g.cols.push({l:it.parts[it.parts.length-1],v:$('t'+ti+'_'+it.c).value,k:it.formula?'c':(it.editable?'i':'l')});
+    });
+    rc.tabs.push({name:t.name,cards:cards});
+  });
+  return rc;
+}
+function rkey(rep){return 'rcpt_'+ctx.f+'|'+rep;}
+function saveReceipt(rc){try{localStorage.setItem(rkey(rc.rep),JSON.stringify(rc));}catch(e){}}
+function loadReceipt(rep){try{return JSON.parse(localStorage.getItem(rkey(rep))||'null');}catch(e){return null;}}
+
+var PW=595,PH=842,PS=2,PL=34,PCW=527,PTOP=38,PBOT=796;
+var PFONT="'Segoe UI',Roboto,'Noto Sans','Noto Sans Gujarati','Noto Sans Devanagari','Nirmala UI',Arial,sans-serif";
+function pf(sz,b){return (b?'700 ':'400 ')+sz+'px '+PFONT;}
+
+function makePdf(rc){
+  var mc=document.createElement('canvas').getContext('2d'),pages=[[]],y=PTOP;
+  function W(t,sz,b){mc.font=pf(sz,b);return mc.measureText(t).width;}
+  function wrap(t,w,sz,b){
+    var out=[],line='';
+    String(t).split(/\s+/).forEach(function(wd){
+      var test=line?line+' '+wd:wd;
+      if(!line||W(test,sz,b)<=w)line=test;else{out.push(line);line=wd;}
+      while(W(line,sz,b)>w&&line.length>1){var k=line.length;while(k>1&&W(line.slice(0,k),sz,b)>w)k--;out.push(line.slice(0,k));line=line.slice(k);}
+    });
+    out.push(line);return out;
+  }
+  function add(o){pages[pages.length-1].push(o);}
+  function np(){pages.push([]);y=PTOP;}
+  function box(x,yy,w,h,fill,stroke,r){add({k:'r',x:x,y:yy,w:w,h:h,f:fill,s:stroke,r:r||0});}
+  function tx(t,x,yy,sz,b,col,al){add({k:'t',t:t,x:x,y:yy,sz:sz,b:b,c:col||'#000',a:al||'l'});}
+  function cell(x,top,w,h,lines,sz,b,al,fill,pad){
+    box(x,top,w,h,fill||'#fff','#d5dde8',0);pad=pad||4;
+    var lh=sz*1.25,st=top+(h-lines.length*lh)/2;
+    lines.forEach(function(s,i){tx(s,al==='r'?x+w-pad:x+pad,st+i*lh+lh/2+sz*0.35,sz,b,'#000',al);});
+  }
+  function meas(w,heads,rows,sz,hsz,fw,pad){pad=pad||4;
+    var n=heads.length,cw=[],i;
+    if(fw){cw.push(fw);for(i=1;i<n;i++)cw.push((w-fw)/(n-1));}else for(i=0;i<n;i++)cw.push(w/n);
+    var hh=0;heads.forEach(function(h,i){hh=Math.max(hh,wrap(h,cw[i]-2*pad,hsz,true).length*hsz*1.25+8);});
+    var rh=rows.map(function(r){var m=1;r.c.forEach(function(s,i){m=Math.max(m,wrap(s,cw[i]-2*pad,sz,r.b[i]).length);});return Math.max(17,m*sz*1.25+7);});
+    return {cw:cw,hh:hh,rh:rh,fw:!!fw,pad:pad};
+  }
+  function drawHead(x,top,m,heads,hsz){var cx=x;heads.forEach(function(h,i){cell(cx,top,m.cw[i],m.hh,wrap(h,m.cw[i]-2*m.pad,hsz,true),hsz,true,(i===0&&m.fw)?'l':'r','#e8eef6',m.pad);cx+=m.cw[i];});}
+  function drawRow(x,top,m,r,i,sz){var cx=x;r.c.forEach(function(s,j){cell(cx,top,m.cw[j],m.rh[i],wrap(s,m.cw[j]-2*m.pad,sz,r.b[j]),sz,r.b[j],(j===0&&m.fw)?'l':'r','#fff',m.pad);cx+=m.cw[j];});}
+
+  function mergedTable(heads,rows){
+    var fw=0;rows.forEach(function(r){fw=Math.max(fw,W(r.c[0],9.5,false)+12);});fw=Math.min(190,Math.max(100,fw));
+    var m=meas(PCW,heads,rows,9.5,8.5,fw),i;
+    if(y+m.hh+m.rh[0]>PBOT)np();
+    drawHead(PL,y,m,heads,8.5);y+=m.hh;
+    for(i=0;i<rows.length;i++){
+      if(y+m.rh[i]>PBOT){np();drawHead(PL,y,m,heads,8.5);y+=m.hh;}
+      drawRow(PL,y,m,rows[i],i,9.5);y+=m.rh[i];
+    }
+    y+=8;
+  }
+  var CHIP=[['#dbeafe','#1e40af'],['#fde7d3','#9a4a0b'],['#e6f4ea','#14692d']];
+  function splitCard(card){
+    var gs=card.groups,side=gs.length<=2,colW=side?(PCW-8*(gs.length-1))/gs.length:PCW,n=0;
+    var ms=gs.map(function(g){
+      var heads=g.cols.map(function(c){return c.l;}),row={c:g.cols.map(function(c){return c.v;}),b:g.cols.map(function(c){return c.k!=='l';})};
+      var m=meas(colW,heads,[row],9,7,0,2.5),chip=g.sub?13:0;
+      return {g:g,heads:heads,row:row,m:m,chip:chip,h:chip+m.hh+m.rh[0],ci:g.sub?n++:0};
+    });
+    var total=14+(side?Math.max.apply(null,ms.map(function(o){return o.h;})):ms.reduce(function(a,o){return a+o.h+4;},0))+8;
+    if(y+total>PBOT&&y>PTOP)np();
+    tx(card.top,PL,y+10,10.5,true,'#000');y+=14;
+    function one(o,x,top){
+      if(o.g.sub){var c=CHIP[Math.min(o.ci,2)];box(x,top,colW,13,c[0],null,0);tx(o.g.sub,x+5,top+9.5,8,true,c[1]);}
+      drawHead(x,top+o.chip,o.m,o.heads,7);drawRow(x,top+o.chip+o.m.hh,o.m,o.row,0,9);
+    }
+    if(side){ms.forEach(function(o,i){one(o,PL+i*(colW+8),y);});y+=Math.max.apply(null,ms.map(function(o){return o.h;}));}
+    else ms.forEach(function(o){one(o,PL,y);y+=o.h+4;});
+    y+=8;
+  }
+  function section(num,name){
+    if(y>PTOP)y+=10;
+    if(y+20+60>PBOT)np();
+    box(PL,y,PCW,20,'#dbeafe',null,4);tx(num+'. '+name,PL+8,y+14,11.5,true,'#000');y+=26;
+  }
+
+  // ---- header
+  tx('Monthly Report \u2013 Submission Receipt',PL,y+16,19,true,'#0b5cab');
+  var bt='Submitted on '+rc.date,bw=W(bt,9.5,true)+18;
+  box(PL+PCW-bw,y+1,bw,20,'#e6f4ea','#14692d',4);tx(bt,PL+PCW-bw/2,y+14.5,9.5,true,'#14692d','c');
+  y+=28;box(PL,y,PCW,2.5,'#0b5cab',null,0);y+=12;
+  var cols=[['FACILITY',rc.fac],['REPORT',rc.rep],['SUBMITTED BY',rc.by]],cw3=(PCW-24-28)/3,ml=1;
+  cols.forEach(function(c){c.push(wrap(c[1],cw3,11,true));ml=Math.max(ml,c[2].length);});
+  var mh=14+ml*14+8;box(PL,y,PCW,mh,'#f3f6fa',null,6);
+  cols.forEach(function(c,i){var x=PL+12+i*(cw3+14);tx(c[0],x,y+14,7,true,'#667');c[2].forEach(function(l,j){tx(l,x,y+27+j*14,11,true,'#000');});});
+  y+=mh+4;
+
+  rc.tabs.forEach(function(t,ti){
+    section(ti+1,t.name);
+    var run=[],key=null;
+    function flush(){
+      if(!run.length)return;
+      var labels=run[0].groups[0].cols.map(function(c){return c.l;});
+      mergedTable(['Item'].concat(labels),run.map(function(card){var cs=card.groups[0].cols;return {c:[card.top].concat(cs.map(function(c){return c.v;})),b:[false].concat(cs.map(function(c){return c.k!=='l';}))};}));
+      run=[];key=null;
+    }
+    t.cards.forEach(function(card){
+      var plain=card.groups.length===1&&!card.groups[0].sub;
+      if(plain){var k=card.groups[0].cols.map(function(c){return c.l;}).join('|');if(key!==null&&k!==key)flush();key=k;run.push(card);}
+      else{flush();splitCard(card);}
+    });
+    flush();
+  });
+
+  // ---- signatures
+  if(y+110>PBOT)np();
+  y+=70;var sw=PCW*0.42;
+  box(PL,y,sw,0.8,'#667',null,0);box(PL+PCW-sw,y,sw,0.8,'#667',null,0);
+  tx('Pharmacist / In-charge signature',PL+sw/2,y+12,9,false,'#000','c');
+  tx('Medical Officer signature & seal',PL+PCW-sw/2,y+12,9,false,'#000','c');
+
+  // ---- render pages to JPEG and wrap them in a PDF
+  var n=pages.length,jpgs=[];
+  pages.forEach(function(cmds,pi){
+    var cv=document.createElement('canvas');cv.width=Math.round(PW*PS);cv.height=Math.round(PH*PS);
+    var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.scale(PS,PS);
+    function rr(x,yy,w,h,r){c.beginPath();c.moveTo(x+r,yy);c.arcTo(x+w,yy,x+w,yy+h,r);c.arcTo(x+w,yy+h,x,yy+h,r);c.arcTo(x,yy+h,x,yy,r);c.arcTo(x,yy,x+w,yy,r);c.closePath();}
+    cmds.forEach(function(o){
+      if(o.k==='r'){
+        if(o.r){rr(o.x,o.y,o.w,o.h,o.r);if(o.f){c.fillStyle=o.f;c.fill();}if(o.s){c.lineWidth=.7;c.strokeStyle=o.s;c.stroke();}}
+        else{if(o.f){c.fillStyle=o.f;c.fillRect(o.x,o.y,o.w,o.h);}if(o.s){c.lineWidth=.7;c.strokeStyle=o.s;c.strokeRect(o.x,o.y,o.w,o.h);}}
+      }else{c.font=pf(o.sz,o.b);c.fillStyle=o.c;c.textAlign=o.a==='r'?'right':(o.a==='c'?'center':'left');c.textBaseline='alphabetic';c.fillText(o.t,o.x,o.y);}
+    });
+    c.fillStyle='#ccd';c.fillRect(PL,PH-40,PCW,0.8);
+    c.font=pf(7.5,false);c.fillStyle='#000';c.textBaseline='alphabetic';
+    c.textAlign='left';c.fillText('Developed by Mr. K. R. Chaudhari, District Pharmacist, Vav Tharad',PL,PH-28);
+    c.textAlign='right';c.fillText('Page '+(pi+1)+' of '+n,PL+PCW,PH-28);
+    var d=cv.toDataURL('image/jpeg',0.82).split(',')[1],bin=atob(d),u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    jpgs.push({u:u,w:cv.width,h:cv.height});
+  });
+  return pdfBlob(jpgs);
+}
+
+function pdfBlob(jpgs){
+  var parts=[],off=0,xref=[];
+  function bytes(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;}
+  function push(x){var u=typeof x==='string'?bytes(x):x;parts.push(u);off+=u.length;}
+  function start(id){xref[id]=off;push(id+' 0 obj\n');}
+  var N=jpgs.length,kids=[],i;
+  for(i=0;i<N;i++)kids.push((3+3*i)+' 0 R');
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  start(1);push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  start(2);push('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+N+' >>\nendobj\n');
+  for(i=0;i<N;i++){
+    var pid=3+3*i,cid=pid+1,iid=pid+2,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+    start(pid);push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>\nendobj\n');
+    start(cid);push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n');
+    start(iid);push('<< /Type /XObject /Subtype /Image /Width '+jpgs[i].w+' /Height '+jpgs[i].h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpgs[i].u.length+' >>\nstream\n');
+    push(jpgs[i].u);push('\nendstream\nendobj\n');
+  }
+  var xo=off,total=3+3*N;
+  var x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(i=1;i<total;i++)x+=('0000000000'+xref[i]).slice(-10)+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+function pdfName(rc){
+  var n=(rc.fac+' - '+rc.rep).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+  return (n||'Report receipt')+'.pdf';
+}
+function canShareFiles(){
+  try{return !!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}));}catch(e){return false;}
+}
+function pdfOut(rc,share){
+  var blob,name=pdfName(rc);
+  try{blob=makePdf(rc);}catch(e){msg('m2','Could not create the PDF on this device: '+(e&&e.message?e.message:e),'err');return;}
+  if(share&&canShareFiles()){
+    var f=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return;}
+  }
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+$('shareBtn').onclick=function(){if(LASTRCPT)pdfOut(LASTRCPT,true);};
+$('dlBtn').onclick=function(){if(LASTRCPT)pdfOut(LASTRCPT,false);};
+
 api('getInit',[],function(d){
   S=d;$('title').textContent=d.title;document.title=d.title;
   d.facilities.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;$('facility').appendChild(o);});
@@ -261,11 +452,17 @@ function renderHome(r,okMsg,auto){
   r.reports.forEach(function(rp){
     var b=document.createElement('button');b.className='rep';b.textContent=rp.name;
     var sm=document.createElement('small');
-    sm.textContent=(rp.deadline?'Last date: '+rp.deadline+'   ':'')+(rp.last?'| Submitted: '+rp.last:'| Not submitted yet');
+    sm.textContent=(rp.deadline?'Last date: '+rp.deadline+'   |   ':'')+(rp.last?'Submitted: '+rp.last:'Not submitted yet');
     b.appendChild(sm);b.onclick=function(){openReport(rp.name);};box.appendChild(b);
+    var old=loadReceipt(rp.name);
+    if(old&&!(okMsg&&LASTRCPT&&LASTRCPT.rep===rp.name)){
+      var pb=document.createElement('button');pb.className='ghost mini';pb.textContent='\uD83D\uDCC4 PDF receipt ('+old.date+')';
+      pb.onclick=function(){LASTRCPT=old;pdfOut(old,canShareFiles());};box.appendChild(pb);
+    }
   });
   $('who').textContent=ctx.f;
   if(okMsg){msg('m2',okMsg,'ok');$('closeBtn').classList.remove('hide');}else{$('closeBtn').classList.add('hide');}
+  if(okMsg&&LASTRCPT){$('rcpt').classList.remove('hide');$('shareBtn').classList.toggle('hide',!canShareFiles());}else{$('rcpt').classList.add('hide');}
   var impUnread=NOTICES.some(function(n){return n.important&&!SEEN[n.id];});
   updateBadges();
   if(auto&&!impUnread&&!okMsg&&r.reports.length===1){            // only one report open: go straight to its form (no list flash)
@@ -399,7 +596,7 @@ function validateStep(ti){
   return {ok:!first,first:first,fmt:fmt};
 }
 function showBad(v,tabName){
-  msg('m3',v.fmt||('Please fill ALL yellow boxes in "'+tabName+'" (enter 0 where there is none).'),'err');
+  msg('m3',v.fmt||('Please fill ALL boxes in "'+tabName+'" (enter 0 where there is none).'),'err');
   if(v.first){try{v.first.scrollIntoView({block:'center'});}catch(e){}v.first.focus();}
 }
 
@@ -432,7 +629,6 @@ function openReport(name,quiet){
         var l=document.createElement('div');l.className='n';l.textContent=it.parts[it.parts.length-1];
         var inp=document.createElement('input');inp.type='number';inp.min='0';inp.step=DEC?'any':'1';inp.inputMode='numeric';
         inp.id='t'+ti+'_'+it.c;inp.value=it.value;inp.disabled=!it.editable;
-        if(it.editable)inp.placeholder='Enter';
         if(it.editable&&TOUCH){inp.type='text';inp.readOnly=true;inp.inputMode='none';inp.setAttribute('autocomplete','off');}   // built-in number pad instead of the phone keyboard
         if(it.formula)inp.className='calc';
         row.appendChild(l);row.appendChild(inp);card.appendChild(row);
@@ -474,9 +670,10 @@ function finalSubmit(){
     t.items.forEach(function(it){if(it.editable)arr.push({c:it.c,v:Number($('t'+ti+'_'+it.c).value.trim())});});
     payload[t.name]=arr;
   });
+  var rc=buildReceipt(by);
   $('nextBtn').disabled=true;msg('m3','Submitting...','warn');
   api('submitData',[REP,ctx.f,ctx.pin,by,payload],function(){
-    clearDraft();
+    clearDraft();LASTRCPT=rc;saveReceipt(rc);
     api('getReports',[ctx.f,ctx.pin],function(r){
       $('nextBtn').disabled=false;renderHome(r,'Report submitted successfully.',false);
     },function(){
