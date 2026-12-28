@@ -616,8 +616,9 @@ function updateSteps(){
   });
   var on=box.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}
 }
+function setBanner(t){if(t){$('banner').textContent=t;$('banner').classList.remove('hide');}else{$('banner').classList.add('hide');}}
 function goStep(i){
-  STEP=i;hideMsg('m3');kpHide();
+  STEP=i;hideMsg('m3');kpHide();setBanner(TABS[i].banner);
   TABS.forEach(function(t,k){$('p'+k).classList.toggle('hide',k!==i);});
   var last=i===TABS.length-1;
   $('byBox').classList.toggle('hide',!last);
@@ -655,7 +656,7 @@ function openReport(name,quiet){
     TABS=r.tabs.filter(function(t){return !t.missing&&t.items.some(function(it){return it.editable;});});   // hide tabs with nothing to fill
     if(!TABS.length){if(quiet)show(2);msg('m2','There is nothing for your facility to fill in this report.','warn');return;}
     $('rname').textContent=name;$('fname').textContent=ctx.f;
-    if(r.banner){$('banner').textContent=r.banner;$('banner').classList.remove('hide');}else{$('banner').classList.add('hide');}
+    setBanner(TABS[0].banner||r.banner);
     var box=$('sections');box.innerHTML='';
     TABS.forEach(function(t,ti){
       var panel=document.createElement('div');panel.id='p'+ti;box.appendChild(panel);
