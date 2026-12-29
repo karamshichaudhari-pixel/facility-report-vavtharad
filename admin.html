@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin - Submission Status</title>
+<style>
+  :root{--bg:#f4f6f8;--card:#fff;--ink:#111827;--mute:#5b6675;--line:#d9dfe5;--acc:#0b5cab;--lb:#dbeafe;--lb2:#bfdbfe;--lbb:#7fb0ea;--err:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','Noto Sans Gujarati','Nirmala UI',sans-serif}
+  input,select,button{font-family:inherit}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  h1{font-size:19px;margin:0 0 4px;color:var(--acc)}
+  .sub{color:var(--mute);font-size:13px;margin-bottom:8px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+  select,input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
+  button{width:100%;padding:13px;border:1px solid var(--lbb);border-radius:8px;background:var(--lb2);color:#000;font-size:16px;font-weight:600;margin-top:12px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+  button:disabled{opacity:.5}
+  .msg{padding:10px 12px;border-radius:8px;font-size:14px;margin-top:12px}
+  .err{background:#fdecea;color:var(--err)} .ok{background:#e8f1fc;color:#0b4a8a} .warn{background:#fff4e0;color:#8a5a00}
+  .hide{display:none}
+  .pill{display:inline-block;border:1px solid var(--lbb);background:var(--lb2);border-radius:14px;padding:2px 10px;font-size:13px;font-weight:600}
+  .big{font-size:34px;font-weight:700;margin:6px 0 2px}
+  .bar{height:12px;border-radius:6px;background:#fde7d3;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:#7fb0ea;width:0}
+  .grid{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+  .grid span{background:#f3f6fa;border-radius:6px;padding:3px 9px}
+  .tabs{display:flex;gap:8px;margin:4px 0 8px}
+  .tabs button{margin:0;flex:1;background:#fff;color:var(--acc);border:1px solid var(--acc);padding:10px}
+  .tabs button.on{background:var(--lb2);color:#000;border-color:var(--lbb)}
+  .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid #eef1f3}
+  .row:first-child{border-top:0}
+  .row small{display:block;color:var(--mute);font-size:12px}
+  .chip{font-size:11px;border-radius:5px;padding:1px 6px;background:var(--lb);color:#1e40af;white-space:nowrap}
+  .chip.chc{background:#fde7d3;color:#9a4a0b}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acts button{margin-top:8px;padding:11px;font-size:14px}
+  .foot{text-align:center;color:var(--mute);font-size:12px;margin:18px 0}
+  #jsErr{position:fixed;left:0;right:0;bottom:0;background:#b3261e;color:#fff;font-size:12px;padding:6px 10px;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="s1" class="card">
+    <h1>Admin &ndash; Submission Status</h1>
+    <div class="sub">Who has submitted and who is pending</div>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="loginBtn">Open</button>
+    <div id="m1" class="msg hide"></div>
+  </div>
+
+  <div id="s2" class="hide">
+    <div class="card">
+      <h1>Submission Status</h1>
+      <label for="rep">Report</label>
+      <select id="rep"></select>
+      <button class="ghost" id="refBtn">&#8635; Refresh</button>
+      <div id="m2" class="msg hide"></div>
+    </div>
+
+    <div id="dash" class="hide">
+      <div class="card">
+        <span class="pill" id="dName"></span>
+        <div class="big" id="dBig"></div>
+        <div class="bar"><i id="dBar"></i></div>
+        <div class="grid" id="dGrid"></div>
+        <div class="sub" id="dAsOf" style="margin:8px 0 0"></div>
+      </div>
+
+      <div class="card">
+        <div class="tabs"><button id="tabP" class="on">Pending</button><button id="tabS">Submitted</button></div>
+        <input id="q" type="text" placeholder="Search facility" autocomplete="off">
+        <div id="list" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card">
+        <div class="acts">
+          <button id="copyBtn">Copy pending list</button>
+          <button id="waBtn">Send on WhatsApp</button>
+          <button id="pdfBtn" class="ghost">Download PDF</button>
+          <button id="shareBtn" class="ghost hide">Share PDF</button>
+        </div>
+        <div id="m3" class="msg hide"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Developed by KC &middot; admin v1</div>
+</div>
+<div id="jsErr" class="hide"></div>
+
+<script>
+window.onerror=function(m,u,l){var e=document.getElementById('jsErr');e.textContent='Page error (admin v1): '+m+' (line '+l+')';e.classList.remove('hide');};
+
+/* >>> PASTE YOUR WEB APP URL (the one ending in /exec) BETWEEN THE QUOTES, same as in index.html <<< */
+var API_URL='https://script.google.com/macros/s/AKfycbxOrUh3NOywYtmoj7vbhDvzO_rcLph3KD5mtNzpwsWSW2TutDvW4nbpSfNJZ2Qo2d6y/exec';
+
+function $(i){return document.getElementById(i);}
+function msg(id,t,k){var e=$(id);e.textContent=t;e.className='msg '+(k||'ok');}
+function hideMsg(id){$(id).className='msg hide';}
+function api(fn,args,ok,fail){
+  if(API_URL.indexOf('PASTE_')===0){fail({message:'This page is not connected yet (API_URL is not set).'});return;}
+  fetch(API_URL,{method:'POST',body:JSON.stringify({fn:fn,args:args}),redirect:'follow',credentials:'omit'})
+    .then(function(x){return x.json();})
+    .then(function(j){if(j.ok)ok(j.data);else fail({message:j.error});})
+    .catch(function(){fail({message:'Network problem. Please check your internet and try again.'});});
+}
+
+var PWD='',REPS=[],D=null,VIEW='p';
+
+function login(pw,auto){
+  $('loginBtn').disabled=true;msg('m1','Checking...','warn');
+  api('adminReports',[pw],function(r){
+    PWD=pw;REPS=r.reports;try{sessionStorage.setItem('adm',pw);}catch(e){}
+    if(!REPS.length){$('loginBtn').disabled=false;msg('m1','No reports found in the Reports tab.','warn');return;}
+    var sel=$('rep');sel.innerHTML='';
+    REPS.forEach(function(x,i){var o=document.createElement('option');o.value=x.name;o.textContent=x.name+(x.open?'  (Open)':'  (Closed)');sel.appendChild(o);});
+    var firstOpen=-1;REPS.forEach(function(x,i){if(firstOpen<0&&x.open)firstOpen=i;});
+    sel.selectedIndex=firstOpen<0?0:firstOpen;
+    $('s1').classList.add('hide');$('s2').classList.remove('hide');$('loginBtn').disabled=false;hideMsg('m1');
+    loadStatus();
+  },function(e){
+    $('loginBtn').disabled=false;
+    if(auto){try{sessionStorage.removeItem('adm');}catch(x){}return;}
+    msg('m1',e.message,'err');
+  });
+}
+$('loginBtn').onclick=function(){var p=$('pw').value;if(!p){msg('m1','Enter the admin password.','err');return;}login(p,false);};
+$('pw').onkeydown=function(e){if(e.key==='Enter')$('loginBtn').click();};
+$('rep').onchange=function(){loadStatus();};
+$('refBtn').onclick=function(){loadStatus();};
+
+function loadStatus(){
+  hideMsg('m3');msg('m2','Loading...','warn');$('refBtn').disabled=true;
+  api('adminStatus',[PWD,$('rep').value],function(d){
+    D=d;hideMsg('m2');$('refBtn').disabled=false;render();
+  },function(e){$('refBtn').disabled=false;msg('m2',e.message,'err');});
+}
+
+function pct(a,b){return b?Math.round(a*100/b):0;}
+function render(){
+  $('dash').classList.remove('hide');
+  var pend=D.total-D.submittedCount,p=pct(D.submittedCount,D.total);
+  $('dName').textContent=D.report+(D.open?'':'  (Closed)');
+  $('dBig').textContent=D.submittedCount+' / '+D.total;
+  $('dBar').style.width=p+'%';
+  var g=$('dGrid');g.innerHTML='';
+  function chip(t){var s=document.createElement('span');s.textContent=t;g.appendChild(s);}
+  chip('Submitted '+D.submittedCount+' ('+p+'%)');chip('Pending '+pend);if(D.deadline)chip('Last date '+D.deadline);
+  chip('PHC '+D.types.PHC.sub+'/'+D.types.PHC.total);if(D.types.CHC.total)chip('CHC '+D.types.CHC.sub+'/'+D.types.CHC.total);
+  $('dAsOf').textContent='As on '+D.asOf;
+  $('tabP').textContent='Pending ('+pend+')';$('tabS').textContent='Submitted ('+D.submittedCount+')';
+  drawList();
+}
+function drawList(){
+  var box=$('list');box.innerHTML='';
+  $('tabP').classList.toggle('on',VIEW==='p');$('tabS').classList.toggle('on',VIEW==='s');
+  var q=$('q').value.trim().toLowerCase(),arr=(VIEW==='p'?D.pending:D.submitted).filter(function(x){return !q||x.name.toLowerCase().indexOf(q)>=0;});
+  if(!arr.length){var e=document.createElement('div');e.className='sub';e.style.margin='10px 0';
+    e.textContent=q?'No facility matches.':(VIEW==='p'?'No pending facility. Everyone has submitted.':'Nobody has submitted yet.');box.appendChild(e);return;}
+  arr.forEach(function(x,i){
+    var r=document.createElement('div');r.className='row';
+    var l=document.createElement('div');l.textContent=(i+1)+'. '+x.name;
+    if(VIEW==='s'){var sm=document.createElement('small');sm.textContent=x.time+(x.by?'  ·  '+x.by:'');l.appendChild(sm);}
+    var c=document.createElement('span');c.className='chip'+(x.type==='CHC'?' chc':'');c.textContent=x.type;
+    r.appendChild(l);r.appendChild(c);box.appendChild(r);
+  });
+}
+$('tabP').onclick=function(){VIEW='p';drawList();};
+$('tabS').onclick=function(){VIEW='s';drawList();};
+$('q').oninput=drawList;
+
+function waText(){
+  var t='Reminder: '+D.report+(D.deadline?' - last date '+D.deadline:'')+'.\n';
+  if(!D.pending.length)return t+'All facilities have submitted. Thank you.';
+  t+='Pending facilities ('+D.pending.length+'):\n';
+  D.pending.forEach(function(x,i){t+=(i+1)+') '+x.name+'\n';});
+  return t+'Please submit today.';
+}
+$('copyBtn').onclick=function(){
+  var t=waText();
+  function done(){msg('m3','Pending list copied. Paste it in WhatsApp.','ok');}
+  function fallback(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){msg('m3','Could not copy on this device.','err');}a.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback);}else fallback();
+};
+$('waBtn').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(waText()),'_blank');};
+
+var PW=595,PH=842,PL=34,PCW=527,PTOP=38,PBOT=796;
+// Helvetica / Helvetica-Bold character widths (1/1000 em) for codes 32-126 and 160-255
+var AFM={r:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500],b:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556]};
+var CPW={0x80:556,0x91:222,0x92:222,0x93:333,0x94:333,0x95:350,0x96:556,0x97:1000},CPWB={0x80:556,0x91:278,0x92:278,0x93:500,0x94:500,0x95:350,0x96:556,0x97:1000};
+var CPMAP={0x2013:0x96,0x2014:0x97,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x20AC:0x80};
+var DFONT="system-ui,'Segoe UI',Roboto,'Noto Sans','Noto Sans Gujarati','Noto Sans Devanagari','Nirmala UI',Arial,sans-serif";
+function toWin(ch){var c=ch.charCodeAt(0);if((c>=32&&c<=126)||(c>=160&&c<=255))return c;return CPMAP[c]||0;}
+function isLatin(t){for(var i=0;i<t.length;i++){if(!toWin(t.charAt(i)))return false;}return true;}
+function pdfStr(t){var s='';for(var i=0;i<t.length;i++){var c=toWin(t.charAt(i));if(c===40||c===41||c===92)s+='\\';s+=String.fromCharCode(c);}return s;}
+function rgbOf(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return [0,2,4].map(function(i){return (parseInt(h.substr(i,2),16)/255).toFixed(3);}).join(' ');}
+function f2(n){return String(Math.round(n*100)/100);}
+function rrp(x,y,w,h,r){var k=r*0.5523;
+  return f2(x+r)+' '+f2(y)+' m '+f2(x+w-r)+' '+f2(y)+' l '+f2(x+w-r+k)+' '+f2(y)+' '+f2(x+w)+' '+f2(y+r-k)+' '+f2(x+w)+' '+f2(y+r)+' c '+
+  f2(x+w)+' '+f2(y+h-r)+' l '+f2(x+w)+' '+f2(y+h-r+k)+' '+f2(x+w-r+k)+' '+f2(y+h)+' '+f2(x+w-r)+' '+f2(y+h)+' c '+
+  f2(x+r)+' '+f2(y+h)+' l '+f2(x+r-k)+' '+f2(y+h)+' '+f2(x)+' '+f2(y+h-r+k)+' '+f2(x)+' '+f2(y+h-r)+' c '+
+  f2(x)+' '+f2(y+r)+' l '+f2(x)+' '+f2(y+r-k)+' '+f2(x+r-k)+' '+f2(y)+' '+f2(x+r)+' '+f2(y)+' c h ';}
+
+
+// one text string that the PDF base fonts cannot show (Gujarati, Hindi ...) becomes a small sharp picture
+function textPicture(o,W){
+  var S=4,w=Math.ceil(W(o.t,o.sz,o.b))+2,h=Math.ceil(o.sz*1.5);
+  var cv=document.createElement('canvas');cv.width=w*S;cv.height=h*S;
+  var c=cv.getContext('2d');c.fillStyle=o.bg;c.fillRect(0,0,cv.width,cv.height);c.scale(S,S);
+  c.font=(o.b?'700 ':'400 ')+o.sz+'px '+DFONT;c.fillStyle=o.c;c.textBaseline='alphabetic';c.fillText(o.t,1,o.sz*1.1);
+  var d=cv.toDataURL('image/jpeg',0.95).split(',')[1],bin=atob(d),u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var x0=o.a==='r'?o.x-w+1:(o.a==='c'?o.x-w/2:o.x-1);
+  return {u:u,w:cv.width,h:cv.height,x:x0,y:o.y-o.sz*1.1,pw:w,ph:h};
+}
+function pageContent(cmds,W){
+  var s='',imgs=[];
+  cmds.forEach(function(o){
+    if(o.k==='r'){
+      var y=PH-o.y-o.h;
+      if(o.f){s+=rgbOf(o.f)+' rg '+(o.r?rrp(o.x,y,o.w,o.h,o.r)+'f ':f2(o.x)+' '+f2(y)+' '+f2(o.w)+' '+f2(o.h)+' re f ');}
+      if(o.s){s+=rgbOf(o.s)+' RG 0.7 w '+(o.r?rrp(o.x,y,o.w,o.h,o.r)+'S ':f2(o.x)+' '+f2(y)+' '+f2(o.w)+' '+f2(o.h)+' re S ');}
+    }else if(isLatin(o.t)){
+      var w=W(o.t,o.sz,o.b),x=o.a==='r'?o.x-w:(o.a==='c'?o.x-w/2:o.x);
+      s+='BT /'+(o.b?'F2':'F1')+' '+o.sz+' Tf '+rgbOf(o.c)+' rg 1 0 0 1 '+f2(x)+' '+f2(PH-o.y)+' Tm ('+pdfStr(o.t)+') Tj ET ';
+    }else{
+      var p=textPicture(o,W);imgs.push(p);
+      s+='q '+f2(p.pw)+' 0 0 '+f2(p.ph)+' '+f2(p.x)+' '+f2(PH-p.y-p.ph)+' cm /Im'+imgs.length+' Do Q ';
+    }
+  });
+  return {s:s,imgs:imgs};
+}
+function pdfBuild(pgs){
+  var parts=[],off=0,xref=[],id=1,i,j;
+  function bytes(s){var u=new Uint8Array(s.length);for(var k=0;k<s.length;k++)u[k]=s.charCodeAt(k)&255;return u;}
+  function push(x){var u=typeof x==='string'?bytes(x):x;parts.push(u);off+=u.length;}
+  function start(n){xref[n]=off;push(n+' 0 obj\n');}
+  var base=5,ids=[];
+  pgs.forEach(function(p){var o={page:base++,cont:base++,imgs:[]};p.imgs.forEach(function(){o.imgs.push(base++);});ids.push(o);});
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  start(1);push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  start(2);push('<< /Type /Pages /Kids ['+ids.map(function(o){return o.page+' 0 R';}).join(' ')+'] /Count '+pgs.length+' >>\nendobj\n');
+  start(3);push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
+  start(4);push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+  pgs.forEach(function(p,k){
+    var o=ids[k],xo=p.imgs.length?' /XObject << '+p.imgs.map(function(im,m){return '/Im'+(m+1)+' '+o.imgs[m]+' 0 R';}).join(' ')+' >>':'';
+    start(o.page);push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+xo+' >> /Contents '+o.cont+' 0 R >>\nendobj\n');
+    start(o.cont);push('<< /Length '+p.s.length+' >>\nstream\n'+p.s+'\nendstream\nendobj\n');
+    p.imgs.forEach(function(im,m){
+      start(o.imgs[m]);push('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.u.length+' >>\nstream\n');
+      push(im.u);push('\nendstream\nendobj\n');
+    });
+  });
+  var xo2=off,total=base,x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(i=1;i<total;i++)x+=('0000000000'+xref[i]).slice(-10)+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo2+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+
+
+/* ---------- the status PDF (real, selectable text) ---------- */
+function makeStatusPdf(D){
+  var mc=document.createElement('canvas').getContext('2d'),pages=[[]],y=PTOP;
+  function W(t,sz,b){
+    t=String(t);
+    if(isLatin(t)){var tb=b?AFM.b:AFM.r,cp=b?CPWB:CPW,w=0;for(var i=0;i<t.length;i++){var c=toWin(t.charAt(i));w+=(tb[c]||cp[c]||0);}return w*sz/1000;}
+    mc.font=(b?'700 ':'400 ')+sz+'px '+DFONT;return mc.measureText(t).width;
+  }
+  function wrap(t,w,sz,b){
+    var out=[],line='';
+    String(t).split(/\s+/).forEach(function(wd){
+      var test=line?line+' '+wd:wd;
+      if(!line||W(test,sz,b)<=w)line=test;else{out.push(line);line=wd;}
+      while(W(line,sz,b)>w&&line.length>1){var k=line.length;while(k>1&&W(line.slice(0,k),sz,b)>w)k--;out.push(line.slice(0,k));line=line.slice(k);}
+    });
+    out.push(line);return out;
+  }
+  function add(o){pages[pages.length-1].push(o);}
+  function np(){pages.push([]);y=PTOP;}
+  function box(x,yy,w,h,fill,stroke,r){add({k:'r',x:x,y:yy,w:w,h:h,f:fill,s:stroke,r:r||0});}
+  function tx(t,x,yy,sz,b,col,al,bg){add({k:'t',t:t,x:x,y:yy,sz:sz,b:b,c:col||'#000',a:al||'l',bg:bg||'#fff'});}
+  function cell(x,top,w,h,lines,sz,al,fill){
+    box(x,top,w,h,fill,'#d5dde8',0);
+    var lh=sz*1.25,st=top+(h-lines.length*lh)/2;
+    lines.forEach(function(s,i){tx(s,al==='r'?x+w-4:(al==='c'?x+w/2:x+4),st+i*lh+lh/2+sz*0.35,sz,false,'#000',al,fill);});
+  }
+  function table(heads,widths,aligns,rows){
+    function head(){var cx=PL;heads.forEach(function(h,i){cell(cx,y,widths[i],22,[h],8.5,aligns[i],'#e8eef6');cx+=widths[i];});y+=22;}
+    function rh(r){var m=1;r.forEach(function(s,i){m=Math.max(m,wrap(s,widths[i]-8,9.5,false).length);});return Math.max(17,m*9.5*1.25+7);}
+    if(y+22+17>PBOT)np();
+    head();
+    rows.forEach(function(r){
+      var h=rh(r);if(y+h>PBOT){np();head();}
+      var cx=PL;r.forEach(function(s,i){cell(cx,y,widths[i],h,wrap(s,widths[i]-8,9.5,false),9.5,aligns[i],'#fff');cx+=widths[i];});y+=h;
+    });
+    y+=8;
+  }
+  function bar(title){if(y+20+50>PBOT)np();if(y>PTOP)y+=6;box(PL,y,PCW,20,'#dbeafe',null,4);tx(title,PL+8,y+14,11.5,true,'#000','l','#dbeafe');y+=26;}
+
+  var pend=D.total-D.submittedCount,p=pct(D.submittedCount,D.total);
+  tx('Submission Status Report',PL,y+16,19,true,'#0b5cab');
+  tx('As on '+D.asOf,PL+PCW,y+14,9.5,false,'#000','r');
+  y+=28;box(PL,y,PCW,2.5,'#0b5cab',null,0);y+=12;
+  wrap('Report: '+D.report+'   \u00b7   Last date: '+(D.deadline||'-')+'   \u00b7   Status: '+(D.open?'Open':'Closed'),PCW,9.5,false).forEach(function(l){tx(l,PL,y+9,9.5,false);y+=13;});
+  y+=6;
+  var tw=(PCW-24)/4,tiles=[[String(D.total),'Total facilities'],[String(D.submittedCount),'Submitted ('+p+'%)'],[String(pend),'Pending'],[D.deadline||'-','Last date']];
+  tiles.forEach(function(t,i){var x=PL+i*(tw+8);box(x,y,tw,40,'#fff','#c9d3df',5);tx(t[0],x+9,y+21,i===3?12.5:19,true,'#000');tx(t[1],x+9,y+34,8.5,false,'#444');});
+  y+=50;
+  box(PL,y,PCW,10,'#fde7d3',null,5);if(p>0)box(PL,y,Math.max(10,PCW*p/100),10,'#9ec5f5',null,5);y+=20;
+  var ts='PHC: '+D.types.PHC.sub+' of '+D.types.PHC.total+' submitted';if(D.types.CHC.total)ts+='   \u00b7   CHC: '+D.types.CHC.sub+' of '+D.types.CHC.total+' submitted';
+  tx(ts,PL,y,9.5,false);y+=8;
+
+  bar('Pending \u2013 '+pend+' facilities');
+  if(D.pending.length)table(['Sr','Facility','Type'],[40,PCW-40-70,70],['c','l','c'],D.pending.map(function(x,i){return [String(i+1),x.name,x.type];}));
+  else{tx('None. All facilities have submitted.',PL+4,y+8,9.5,false);y+=20;}
+  bar('Submitted \u2013 '+D.submittedCount+' facilities');
+  if(D.submitted.length)table(['Sr','Facility','Type','Submitted on','Submitted by'],[34,PCW-34-48-118-110,48,118,110],['c','l','c','l','l'],D.submitted.map(function(x,i){return [String(i+1),x.name,x.type,x.time,x.by];}));
+  else{tx('Nobody has submitted yet.',PL+4,y+8,9.5,false);y+=20;}
+
+  var n=pages.length;
+  pages.forEach(function(cmds,pi){
+    cmds.push({k:'r',x:PL,y:PH-40,w:PCW,h:0.8,f:'#ccd',s:null,r:0});
+    cmds.push({k:'t',t:'Developed by Mr. K. R. Chaudhari, District Pharmacist, Vav Tharad',x:PL,y:PH-28,sz:7.5,b:false,c:'#000',a:'l',bg:'#fff'});
+    cmds.push({k:'t',t:'Page '+(pi+1)+' of '+n,x:PL+PCW,y:PH-28,sz:7.5,b:false,c:'#000',a:'r',bg:'#fff'});
+  });
+  return pdfBuild(pages.map(function(cmds){return pageContent(cmds,W);}));
+}
+function canShareFiles(){
+  try{return !!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}));}catch(e){return false;}
+}
+function pdfOut(share){
+  var blob,name=('Submission status - '+D.report).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()+'.pdf';
+  try{blob=makeStatusPdf(D);}catch(e){msg('m3','Could not create the PDF on this device: '+(e&&e.message?e.message:e),'err');return;}
+  if(share&&canShareFiles()){
+    var f=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return;}
+  }
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+$('pdfBtn').onclick=function(){pdfOut(false);};
+$('shareBtn').onclick=function(){pdfOut(true);};
+if(canShareFiles())$('shareBtn').classList.remove('hide');
+
+try{var saved=sessionStorage.getItem('adm');if(saved){$('pw').value=saved;login(saved,true);}}catch(e){}
+</script>
+</body>
+</html>
